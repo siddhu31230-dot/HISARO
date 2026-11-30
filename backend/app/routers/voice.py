@@ -152,8 +152,10 @@ async def transcribe_voice(
     if transcribe_only:
         return {
             "transcript": stt_result["transcript"],
+            "raw_transcript": stt_result.get("raw_transcript", stt_result["transcript"]),
             "provider": stt_result["provider"],
             "language": language,
+            "duration_seconds": stt_result.get("duration_seconds"),
         }
 
     converse_res = conversation_context.converse_with_hisaro(
@@ -165,8 +167,10 @@ async def transcribe_voice(
 
     return {
         "transcript": stt_result["transcript"],
+        "raw_transcript": stt_result.get("raw_transcript", stt_result["transcript"]),
         "provider": stt_result["provider"],
         "language": language,
+        "duration_seconds": stt_result.get("duration_seconds"),
         "parsed": converse_res.parsed.model_dump(),
         "converse": converse_res.model_dump(),
     }

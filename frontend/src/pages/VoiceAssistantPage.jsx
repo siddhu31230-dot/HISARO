@@ -1044,7 +1044,12 @@ export default function VoiceAssistantPage({
       setTranscript(res.transcript);
       setLastRecognizedSpeech(res.transcript);
       setLastProvider(providerLabel);
-      setRecognizedBeforeProcess({ transcript: res.transcript, provider: providerLabel });
+      setRecognizedBeforeProcess({
+        transcript: res.transcript,
+        raw_transcript: res.raw_transcript || res.transcript,
+        duration_seconds: res.duration_seconds,
+        provider: providerLabel,
+      });
       pushDiagnosticEvent('Whisper', 'transcribed', `"${res.transcript}" (${providerLabel})`);
       setCapturePhase('idle');
       // Allow UI to paint recognized transcript cleanly before converting to structured transaction
@@ -1339,7 +1344,13 @@ export default function VoiceAssistantPage({
           setRecognitionStarted(false);
           const captured = (finalTranscriptRef.current || '').trim();
           logCmdEvent('onend', captured ? `captured="${captured}"` : 'no final transcript');
-          if (userStoppedRef.current && captured && !nativeFailedRef.current) {
+          const hasSufficient =
+            captured &&
+            captured.split(/\s+/).length >= 2 &&
+            (Boolean(captured.match(/\d+/)) ||
+              Boolean(captured.match(/(rupaye|rupees|udhaar|likh|paid|jama|sale|stock|appu|baki|khata|batao|kitna)/i)));
+
+          if (userStoppedRef.current && hasSufficient && !nativeFailedRef.current && engineMode === 'auto') {
             skipBackendUploadRef.current = true;
             if (mediaRecorderRef.current && mediaRecorderRef.current.state === 'recording') {
               mediaRecorderRef.current.stop();
@@ -1350,6 +1361,10 @@ export default function VoiceAssistantPage({
             }
             setTranscript(captured);
             handleAnalyzeCommand(captured, 'Browser SpeechRecognition');
+          } else if (mediaRecorderRef.current && mediaRecorderRef.current.state === 'recording') {
+            // Browser speech was incomplete or ambiguous; delegate to high-accuracy Whisper
+            skipBackendUploadRef.current = false;
+            mediaRecorderRef.current.stop();
           } else if (
             !userStoppedRef.current &&
             !nativeFailedRef.current &&
@@ -1387,8 +1402,13 @@ export default function VoiceAssistantPage({
   function stopListening() {
     userStoppedRef.current = true;
     const capturedBrowserText = (finalTranscriptRef.current || transcript || '').trim();
+    const hasSufficientBrowserText =
+      capturedBrowserText &&
+      capturedBrowserText.split(/\s+/).length >= 2 &&
+      (Boolean(capturedBrowserText.match(/\d+/)) ||
+        Boolean(capturedBrowserText.match(/(rupaye|rupees|udhaar|likh|paid|jama|sale|stock|appu|baki|khata|batao|kitna)/i)));
 
-    if (!nativeFailedRef.current && capturedBrowserText) {
+    if (!nativeFailedRef.current && hasSufficientBrowserText && engineMode === 'auto') {
       skipBackendUploadRef.current = true;
       if (recognitionRef.current) {
         try {
@@ -1413,6 +1433,8 @@ export default function VoiceAssistantPage({
       return;
     }
 
+    // High-accuracy fallback: process recorded audio with backend Whisper STT
+    skipBackendUploadRef.current = false;
     if (recognitionRef.current) {
       try {
         recognitionRef.current.abort();
@@ -1422,13 +1444,14 @@ export default function VoiceAssistantPage({
       recognitionRef.current = null;
     }
     if (mediaRecorderRef.current && mediaRecorderRef.current.state === 'recording') {
+      setCapturePhase('backend_recording');
       mediaRecorderRef.current.stop();
     } else {
       cleanupAudioResources();
       setListening(false);
       setCapturePhase('idle');
       setFlowStage('IDLE');
-      setSpeechError('No speech was captured. Please try speaking again or type below.');
+      setSpeechError('No speech was captured. Please speak closer to the microphone and try again.');
     }
   }
 

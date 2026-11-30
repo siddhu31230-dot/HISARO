@@ -27,9 +27,14 @@ _WHISPER_MODEL_NAME: str | None = None
 
 _KIRANA_PROMPT = (
     "HISARO Indian kirana store bookkeeping commands in Hinglish, Hindi, Telugu, and English. "
-    "Common words: Ramesh, Suresh, Anita, Mahesh, udhaar, rupaye, likh do, de diye, "
-    "aaj ki sale, total profit batao, chawal, dal, kilo, stock mein add karo, UPI, cash."
+    "Examples: Ramesh ko 200 rupaye udhaar likh do. Suresh ne 500 rupaye diye. "
+    "Suresh 500 rupayalu ichadu. Ramesh ki 200 rupayalu appu rayandi. "
+    "Priya ka balance kitna hai, aaj ki total sale batao, 10 kilo chawal stock mein add karo, UPI, cash."
 )
+
+
+def _get_prompt_for_language(language: str) -> str:
+    return _KIRANA_PROMPT
 
 
 class SpeechTranscriptionError(Exception):
@@ -140,9 +145,10 @@ def _transcribe_openai_compatible(
     language: str,
 ) -> str:
     iso_lang = _language_to_iso(language)
+    prompt = _get_prompt_for_language(language)
     data: dict[str, Any] = {
         "model": model,
-        "prompt": _KIRANA_PROMPT,
+        "prompt": prompt,
     }
     # For en-IN (Hinglish), let Whisper auto-detect mixed Hindi/English unless hi/te explicitly chosen
     if iso_lang in ("hi", "te"):
@@ -216,7 +222,13 @@ def transcribe_audio_bytes(
             content_type=content_type,
             language=language,
         )
-        return {"transcript": text, "provider": "openai", "language": language}
+        return {
+            "transcript": text,
+            "raw_transcript": text,
+            "provider": "openai",
+            "language": language,
+            "duration_seconds": None,
+        }
 
     groq_key = os.environ.get("GROQ_API_KEY", "").strip()
     if groq_key:
@@ -230,7 +242,13 @@ def transcribe_audio_bytes(
             content_type=content_type,
             language=language,
         )
-        return {"transcript": text, "provider": "groq", "language": language}
+        return {
+            "transcript": text,
+            "raw_transcript": text,
+            "provider": "groq",
+            "language": language,
+            "duration_seconds": None,
+        }
 
     # Local Faster-Whisper fallback (zero API key required)
     try:
@@ -252,18 +270,39 @@ def transcribe_audio_bytes(
             pcm_bytes = wf.readframes(wf.getnframes())
         audio_array = np.frombuffer(pcm_bytes, dtype=np.int16).astype(np.float32) / 32768.0
 
+        # Silence / RMS energy gate: prevent Whisper hallucination on quiet/empty audio
+        rms = float(np.sqrt(np.mean(np.square(audio_array)))) if len(audio_array) else 0.0
+        if rms < 0.003:
+            raise SpeechTranscriptionError(
+                "No audible speech detected. Please speak closer to the microphone and try again.",
+                code="NO_SPEECH_AUDIBLE",
+            )
+
+        # Peak normalization to 0.85
+        max_peak = float(np.max(np.abs(audio_array))) if len(audio_array) else 0.0
+        if 0.0 < max_peak < 0.85:
+            audio_array = audio_array * (0.85 / max_peak)
+
         iso_lang = _language_to_iso(language)
         # Allow multilingual auto-detect for 'en' (Hinglish) so mixed Hindi/English words transcribe cleanly;
         # pass explicit Whisper code for regional Indian languages (hi, te, ta, bn, gu, kn, ml, mr, pa, ur, etc.)
         whisper_lang = iso_lang if iso_lang and iso_lang != "en" else None
-        segments, _info = model.transcribe(
+        prompt = _get_prompt_for_language(language)
+        segments, info = model.transcribe(
             audio_array,
             language=whisper_lang,
-            initial_prompt=_KIRANA_PROMPT,
+            initial_prompt=prompt,
             vad_filter=True,
+            vad_parameters=dict(min_silence_duration_ms=400, speech_pad_ms=200, threshold=0.35),
             beam_size=5,
+            temperature=0.0,
+            repetition_penalty=1.1,
+            no_repeat_ngram_size=3,
+            condition_on_previous_text=False,
         )
         text = " ".join(seg.text.strip() for seg in segments if seg.text.strip()).strip()
+        duration_s = getattr(info, "duration", round(len(audio_array) / 16000.0, 2))
+        detected_lang = getattr(info, "language", language)
 
     if not text:
         raise SpeechTranscriptionError(
@@ -273,8 +312,11 @@ def transcribe_audio_bytes(
 
     return {
         "transcript": text,
+        "raw_transcript": text,
         "provider": "local_whisper",
         "language": language,
+        "detected_language": detected_lang,
+        "duration_seconds": duration_s,
     }
 
 

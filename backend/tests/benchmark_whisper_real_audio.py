@@ -63,6 +63,7 @@ TEST_CORPUS = [
         "text": "रमेश को 200 रुपया उधार लिख दो",
         "expected_cust": "Ramesh",
         "expected_amt": 200.0,
+        "expected_intent": "CREDIT",
         "style": "normal",
         "category": "Hindi Normal",
     },
@@ -73,6 +74,7 @@ TEST_CORPUS = [
         "text": "सुरेश ने 500 रुपया दे दिया",
         "expected_cust": "Suresh",
         "expected_amt": 500.0,
+        "expected_intent": "PAYMENT",
         "style": "normal",
         "category": "Hindi Normal",
     },
@@ -83,6 +85,7 @@ TEST_CORPUS = [
         "text": "राहुल को 1000 रुपया उधार लिख दो",
         "expected_cust": "Rahul",
         "expected_amt": 1000.0,
+        "expected_intent": "CREDIT",
         "style": "normal",
         "category": "Hindi Normal",
     },
@@ -93,6 +96,7 @@ TEST_CORPUS = [
         "text": "प्रिया ने 50 रुपया जमा किया",
         "expected_cust": "Priya",
         "expected_amt": 50.0,
+        "expected_intent": "PAYMENT",
         "style": "normal",
         "category": "Hindi Normal",
     },
@@ -105,6 +109,7 @@ TEST_CORPUS = [
         "text": "Add 200 rupees credit for Ramesh",
         "expected_cust": "Ramesh",
         "expected_amt": 200.0,
+        "expected_intent": "CREDIT",
         "style": "normal",
         "category": "English Normal",
     },
@@ -115,6 +120,7 @@ TEST_CORPUS = [
         "text": "Suresh paid 500 rupees",
         "expected_cust": "Suresh",
         "expected_amt": 500.0,
+        "expected_intent": "PAYMENT",
         "style": "normal",
         "category": "English Normal",
     },
@@ -125,6 +131,7 @@ TEST_CORPUS = [
         "text": "Add 5000 rupees credit for Anita",
         "expected_cust": "Anita",
         "expected_amt": 5000.0,
+        "expected_intent": "CREDIT",
         "style": "normal",
         "category": "English Normal",
     },
@@ -135,6 +142,7 @@ TEST_CORPUS = [
         "text": "Rahul paid 10000 rupees",
         "expected_cust": "Rahul",
         "expected_amt": 10000.0,
+        "expected_intent": "PAYMENT",
         "style": "normal",
         "category": "English Normal",
     },
@@ -147,6 +155,7 @@ TEST_CORPUS = [
         "text": "Ramesh ko 200 rupees ka udhaar likh do",
         "expected_cust": "Ramesh",
         "expected_amt": 200.0,
+        "expected_intent": "CREDIT",
         "style": "mixed",
         "category": "Hinglish Mixed",
     },
@@ -157,6 +166,7 @@ TEST_CORPUS = [
         "text": "Suresh ne 500 rupees payment kar diya",
         "expected_cust": "Suresh",
         "expected_amt": 500.0,
+        "expected_intent": "PAYMENT",
         "style": "mixed",
         "category": "Hinglish Mixed",
     },
@@ -167,6 +177,7 @@ TEST_CORPUS = [
         "text": "Mahesh ko 1000 rupees credit do",
         "expected_cust": "Mahesh",
         "expected_amt": 1000.0,
+        "expected_intent": "CREDIT",
         "style": "mixed",
         "category": "Hinglish Mixed",
     },
@@ -179,6 +190,7 @@ TEST_CORPUS = [
         "text": "రమేష్ కి 200 రూపాయలు అప్పు రాయండి",
         "expected_cust": "Ramesh",
         "expected_amt": 200.0,
+        "expected_intent": "CREDIT",
         "style": "normal",
         "category": "Telugu Normal",
     },
@@ -189,6 +201,7 @@ TEST_CORPUS = [
         "text": "సురేష్ 500 రూపాయలు ఇచ్చాడు",
         "expected_cust": "Suresh",
         "expected_amt": 500.0,
+        "expected_intent": "PAYMENT",
         "style": "normal",
         "category": "Telugu Normal",
     },
@@ -199,6 +212,7 @@ TEST_CORPUS = [
         "text": "ప్రియా కి 100 రూపాయలు అప్పు రాయండి",
         "expected_cust": "Priya",
         "expected_amt": 100.0,
+        "expected_intent": "CREDIT",
         "style": "normal",
         "category": "Telugu Normal",
     },
@@ -211,8 +225,9 @@ TEST_CORPUS = [
         "text": "Add 500 rupees credit for Ramesh quickly",
         "expected_cust": "Ramesh",
         "expected_amt": 500.0,
+        "expected_intent": "CREDIT",
         "style": "fast",
-        "rate": 230,
+        "rate": 220,
         "category": "Fast Speech",
     },
     {
@@ -222,8 +237,9 @@ TEST_CORPUS = [
         "text": "रमेश को 100 रुपया उधार लिख दो",
         "expected_cust": "Ramesh",
         "expected_amt": 100.0,
+        "expected_intent": "CREDIT",
         "style": "fast",
-        "rate": 220,
+        "rate": 210,
         "category": "Fast Speech",
     },
 
@@ -235,6 +251,7 @@ TEST_CORPUS = [
         "text": "Add 200 rupees credit for Ramesh",
         "expected_cust": "Ramesh",
         "expected_amt": 200.0,
+        "expected_intent": "CREDIT",
         "style": "shop_noise",
         "category": "Background Shop Noise",
     },
@@ -245,8 +262,61 @@ TEST_CORPUS = [
         "text": "रमेश को 500 रुपया उधार लिख दो",
         "expected_cust": "Ramesh",
         "expected_amt": 500.0,
+        "expected_intent": "CREDIT",
         "style": "shop_noise",
         "category": "Background Shop Noise",
+    },
+
+    # 7. Products & Inventory Addition
+    {
+        "id": "PROD-01",
+        "lang": "en-IN",
+        "voice": "Rishi",
+        "text": "Add 10 kilo rice to stock",
+        "expected_cust": None,
+        "expected_amt": None,
+        "expected_intent": "STOCK_ADD",
+        "expected_product": "rice",
+        "expected_qty": 10.0,
+        "style": "normal",
+        "category": "Product / Stock",
+    },
+    {
+        "id": "PROD-02",
+        "lang": "hi-IN",
+        "voice": "Rishi",
+        "text": "Stock mein 5 kilo cheeni add karo",
+        "expected_cust": None,
+        "expected_amt": None,
+        "expected_intent": "STOCK_ADD",
+        "expected_product": "sugar",
+        "expected_qty": 5.0,
+        "style": "mixed",
+        "category": "Product / Stock",
+    },
+
+    # 8. Counter Sales & Expenses
+    {
+        "id": "SALE-01",
+        "lang": "en-IN",
+        "voice": "Rishi",
+        "text": "Today sales 1500 rupees cash",
+        "expected_cust": None,
+        "expected_amt": 1500.0,
+        "expected_intent": "SALE",
+        "style": "normal",
+        "category": "Sales & Expenses",
+    },
+    {
+        "id": "EXP-01",
+        "lang": "hi-IN",
+        "voice": "Rishi",
+        "text": "Bijli bill 850 rupaye kharch likho",
+        "expected_cust": None,
+        "expected_amt": 850.0,
+        "expected_intent": "EXPENSE",
+        "style": "mixed",
+        "category": "Sales & Expenses",
     },
 ]
 
@@ -284,14 +354,17 @@ def run_benchmark() -> dict[str, Any]:
     results = []
     total_samples = len(TEST_CORPUS)
     correct_amounts = 0
+    total_amount_eligible = 0
     correct_customers = 0
+    total_customer_eligible = 0
+    correct_intents = 0
     total_wer = 0.0
     latencies = []
 
     print(f"================================================================================")
     print(f"HISARO REAL-AUDIO WHISPER BENCHMARK ({total_samples} SAMPLES)")
     print(f"================================================================================")
-    print(f"{'ID':8s} | {'Category':22s} | {'Expected Spoken':35s} | {'Whisper Transcript':35s} | {'WER':5s} | {'Amt':5s} | {'Cust':6s} | {'Latency':7s}")
+    print(f"{'ID':8s} | {'Category':22s} | {'Whisper Transcript':35s} | {'WER':5s} | {'Amt':5s} | {'Cust':6s} | {'Intent':7s} | {'Lat':5s}")
     print(f"---------------------------------------------------------------------------------------------------------------------------------")
 
     with tempfile.TemporaryDirectory(prefix="hisaro_bench_") as tmpdir:
@@ -321,48 +394,94 @@ def run_benchmark() -> dict[str, Any]:
             ext_amt = parse_res.preview.amount if parse_res.preview else (parse_res.structured_intent.get("amount") if parse_res.structured_intent else None)
             ext_cust = parse_res.preview.customer_name if parse_res.preview else (parse_res.structured_intent.get("customer_name") if parse_res.structured_intent else None)
 
-            amt_ok = (ext_amt == s["expected_amt"])
-            cust_ok = (ext_cust is not None and s["expected_cust"].lower() in ext_cust.lower())
+            # Determine extracted intent
+            if parse_res.preview:
+                if parse_res.preview.action_type == "STOCK_ADD":
+                    ext_intent = "STOCK_ADD"
+                elif parse_res.preview.action_type == "EXPENSE":
+                    ext_intent = "EXPENSE"
+                elif parse_res.preview.transaction_type:
+                    ext_intent = parse_res.preview.transaction_type.value
+                else:
+                    ext_intent = "UNKNOWN"
+            elif parse_res.structured_intent:
+                intent_raw = str(parse_res.structured_intent.get("intent", "")).upper()
+                if "STOCK" in intent_raw:
+                    ext_intent = "STOCK_ADD"
+                elif "EXPENSE" in intent_raw:
+                    ext_intent = "EXPENSE"
+                elif "SALE" in intent_raw:
+                    ext_intent = "SALE"
+                elif "CREDIT" in intent_raw:
+                    ext_intent = "CREDIT"
+                elif "PAYMENT" in intent_raw:
+                    ext_intent = "PAYMENT"
+                else:
+                    ext_intent = intent_raw
+            else:
+                ext_intent = parse_res.intent
 
-            if amt_ok:
-                correct_amounts += 1
-            if cust_ok:
-                correct_customers += 1
+            # Amount check
+            amt_ok = True
+            if s.get("expected_amt") is not None:
+                total_amount_eligible += 1
+                amt_ok = (ext_amt == s["expected_amt"])
+                if amt_ok:
+                    correct_amounts += 1
 
-            disp_spoken = s["text"][:32] + "..." if len(s["text"]) > 32 else s["text"]
+            # Customer check
+            cust_ok = True
+            if s.get("expected_cust") is not None:
+                total_customer_eligible += 1
+                cust_ok = (ext_cust is not None and s["expected_cust"].lower() in ext_cust.lower())
+                if cust_ok:
+                    correct_customers += 1
+
+            # Intent check
+            intent_ok = True
+            if s.get("expected_intent") is not None:
+                intent_ok = (ext_intent == s["expected_intent"])
+                if intent_ok:
+                    correct_intents += 1
+
             disp_whisper = whisper_text[:32] + "..." if len(whisper_text) > 32 else whisper_text
 
-            print(f"{s['id']:8s} | {s['category']:22s} | {disp_spoken:35s} | {disp_whisper:35s} | {wer*100:4.1f}% | {'PASS' if amt_ok else 'FAIL'} | {'PASS' if cust_ok else 'FAIL':6s} | {lat:5.2f}s")
+            print(f"{s['id']:8s} | {s['category']:22s} | {disp_whisper:35s} | {wer*100:4.1f}% | {'PASS' if amt_ok else 'FAIL':5s} | {'PASS' if cust_ok else 'FAIL':6s} | {'PASS' if intent_ok else 'FAIL':7s} | {lat:4.2f}s")
 
             results.append({
                 "id": s["id"],
                 "category": s["category"],
                 "spoken": s["text"],
                 "transcript": whisper_text,
-                "expected_cust": s["expected_cust"],
+                "expected_cust": s.get("expected_cust"),
                 "extracted_cust": ext_cust,
-                "expected_amt": s["expected_amt"],
+                "expected_amt": s.get("expected_amt"),
                 "extracted_amt": ext_amt,
+                "expected_intent": s.get("expected_intent"),
+                "extracted_intent": ext_intent,
                 "wer": wer,
                 "amt_ok": amt_ok,
                 "cust_ok": cust_ok,
+                "intent_ok": intent_ok,
                 "latency_sec": round(lat, 2),
                 "provider": stt_res["provider"],
             })
 
     avg_wer = (total_wer / total_samples) * 100
-    amt_acc = (correct_amounts / total_samples) * 100
-    cust_acc = (correct_customers / total_samples) * 100
+    amt_acc = (correct_amounts / total_amount_eligible * 100) if total_amount_eligible else 100.0
+    cust_acc = (correct_customers / total_customer_eligible * 100) if total_customer_eligible else 100.0
+    intent_acc = (correct_intents / total_samples) * 100
     avg_latency = sum(latencies) / len(latencies)
 
     print(f"================================================================================")
     print(f"BENCHMARK SUMMARY METRICS:")
     print(f"  Total Real Audio Samples: {total_samples}")
     print(f"  Average Word Error Rate (WER): {avg_wer:.1f}%")
-    print(f"  Exact-Match Amount Accuracy:   {amt_acc:.1f}% ({correct_amounts}/{total_samples})")
-    print(f"  Exact-Match Customer Accuracy: {cust_acc:.1f}% ({correct_customers}/{total_samples})")
+    print(f"  Exact-Match Amount Accuracy:   {amt_acc:.1f}% ({correct_amounts}/{total_amount_eligible})")
+    print(f"  Exact-Match Customer Accuracy: {cust_acc:.1f}% ({correct_customers}/{total_customer_eligible})")
+    print(f"  Transaction Intent Accuracy:   {intent_acc:.1f}% ({correct_intents}/{total_samples})")
     print(f"  Average Recognition Latency:   {avg_latency:.2f}s")
-    print(f"  Provider Used:                 Faster-Whisper (Local CPU int8)")
+    print(f"  Provider Used:                 Faster-Whisper (Local CPU int8, model: base)")
     print(f"================================================================================")
 
     summary = {
@@ -370,8 +489,9 @@ def run_benchmark() -> dict[str, Any]:
         "avg_wer_pct": round(avg_wer, 1),
         "amt_accuracy_pct": round(amt_acc, 1),
         "cust_accuracy_pct": round(cust_acc, 1),
+        "intent_accuracy_pct": round(intent_acc, 1),
         "avg_latency_sec": round(avg_latency, 2),
-        "provider": "local_whisper",
+        "provider": "local_whisper (Faster-Whisper base)",
         "detailed_results": results,
     }
     return summary

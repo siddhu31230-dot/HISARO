@@ -158,25 +158,38 @@ _WORD_UNITS: dict[str, int] = {
     "nabbe": 90,
     "dedh": 150,
     "dhai": 250,
-    # Telugu
+    # Telugu phonetic & colloquial variants
     "oka": 1,
     "okati": 1,
     "rendu": 2,
+    "reendu": 2,
+    "rendo": 2,
     "moodu": 3,
+    "mudu": 3,
     "nalugu": 4,
+    "naalugu": 4,
     "aidu": 5,
     "aido": 5,
     "ayidu": 5,
     "ayido": 5,
     "aaru": 6,
     "edu": 7,
+    "yedu": 7,
     "enimidi": 8,
     "tommidi": 9,
+    "tomidi": 9,
     "padi": 10,
+    "padhi": 10,
     "iravai": 20,
     "muppai": 30,
+    "nalabai": 40,
     "nalabhai": 40,
+    "yabhai": 50,
     "yaabhai": 50,
+    "aravai": 60,
+    "debbai": 70,
+    "enabhai": 80,
+    "tombhai": 90,
     # Hindi Devanagari words
     "एक": 1,
     "दो": 2,
@@ -220,8 +233,8 @@ _WORD_UNITS: dict[str, int] = {
     "తొంభై": 90,
 }
 
-_HUNDRED_WORDS = {"hundred", "sau", "so", "vandha", "vandalu", "vanda", "सौ", "वंद", "వంద", "వందలు", "शंभर"}
-_THOUSAND_WORDS = {"thousand", "hazaar", "hazar", "hajaar", "khazad", "khazar", "veyi", "velu", "हज़ार", "हजार", "వేలు", "వేయి", "हजारो"}
+_HUNDRED_WORDS = {"hundred", "sau", "so", "vandha", "vandalu", "vanda", "vandal", "vandhalu", "सौ", "वंद", "వంద", "వందలు", "शंभर"}
+_THOUSAND_WORDS = {"thousand", "hazaar", "hazar", "hajaar", "khazad", "khazar", "veyi", "velu", "వేయి", "వేలు", "हज़ार", "हजार", "हजारो"}
 
 _STOP_WORDS = {
     "ko",
@@ -369,11 +382,20 @@ _STOP_WORDS = {
     "है",
     "अप्पु",
     "కి",
+    "కు",
     "కో",
+    "గారికి",
+    "gariki",
+    "dabbulu",
+    "డబ్బులు",
     "రూపాయలు",
     "అప్పు",
     "రాయండి",
     "ఇచ్చాడు",
+    "ఇచ్చారు",
+    "వచ్చింది",
+    "ivvandi",
+    "icharu",
     "ఎంత",
     "ఉంది",
     "ఈ",
@@ -408,6 +430,8 @@ _GENERIC_RECORD_MARKERS = [
 _EXPLICIT_CREDIT_MARKERS = [
     "udhaar",
     "udhar",
+    "udaar",
+    "udar",
     "hoodhaar",
     "hoodhar",
     "credit",
@@ -420,6 +444,10 @@ _EXPLICIT_CREDIT_MARKERS = [
     "owed",
     "उधार",
     "उधारो",
+    "उदार",
+    "उदारो",
+    "उदहार",
+    "हूदार",
     "बाकी",
     "ऋण",
     "बरय",
@@ -458,6 +486,7 @@ _PAYMENT_MARKERS = [
     "paid",
     "pay",
     "jama",
+    "ajama",
     "de diya",
     "de diye",
     "de di",
@@ -743,12 +772,42 @@ def _extract_amount(transcript: str) -> tuple[float | None, str | None]:
             return None, "Amount exceeds the maximum allowed limit of ₹1,00,00,000."
         return value, None
 
-    # Fallback: parse simple number words ("two hundred", "do sau", "paanch sau", "ek hazaar")
-    words = re.findall(r"[a-z\u0900-\u097F]+", normalized.lower())
+    # Match colloquial compound numbers (e.g. "dedh sau" -> 150, "dhai hazaar" -> 2500)
+    colloquial_patterns: list[tuple[str, float]] = [
+        (r"\b(?:dedh|derh|डेढ़)\s+(?:hazaar|hazar|हज़ार|हजार)\b", 1500.0),
+        (r"\b(?:dhai|dhaai|ढाई)\s+(?:hazaar|hazar|हज़ार|हजार)\b", 2500.0),
+        (r"\b(?:dedh|derh|डेढ़)\s+(?:sau|so|सौ)\b", 150.0),
+        (r"\b(?:dhai|dhaai|ढाई)\s+(?:sau|so|सौ)\b", 250.0),
+        (r"\b(?:paune|पौने)\s+(?:do|दो)\s+(?:sau|so|सौ)\b", 175.0),
+        (r"\b(?:sawa|sawwa|सवा)\s+(?:do|दो)\s+(?:sau|so|सौ)\b", 225.0),
+        (r"\b(?:paune|पौने)\s+(?:sau|so|सौ)\b", 75.0),
+        (r"\b(?:sawa|sawwa|सवा)\s+(?:sau|so|सौ)\b", 125.0),
+        (r"\b(?:paune|पौने)\s+(?:do|दो)\s+(?:hazaar|hazar|हज़ार|हजार)\b", 1750.0),
+        (r"\b(?:sawa|sawwa|सवा)\s+(?:do|दो)\s+(?:hazaar|hazar|हज़ार|हजार)\b", 2250.0),
+    ]
+    for pat, val in colloquial_patterns:
+        if re.search(pat, normalized, re.IGNORECASE):
+            return val, None
+
+    # Fallback: parse simple number words ("two hundred", "do sau", "paanch sau", "ek hazaar", "రెండు వందలు")
+    words = re.findall(r"[a-zA-Z\u0600-\u0D7F]+", normalized.lower())
     total = 0
     current = 0
     found_number_word = False
-    currency_words = {"rupaye", "rupees", "rupee", "rs", "inr"}
+    currency_words = {
+        "rupaye",
+        "rupees",
+        "rupee",
+        "rs",
+        "inr",
+        "rupaiye",
+        "रुपये",
+        "रुपए",
+        "रुपया",
+        "రూపాయలు",
+        "రూపాయల",
+        "రూపాయ",
+    }
 
     i = 0
     while i < len(words):
@@ -896,8 +955,8 @@ def _match_customers(
         "dabbulu", "డబ్బులు", "पैसे", "पैसा"
     }
     patterns = [
-        r"\b([A-Za-z][A-Za-z\s]{1,25}?)\s+(?:ko|ka|ki|ke|ne|se|paid|gave|took|owes)\b",
-        r"(?:to|from|for)\s+([A-Za-z][A-Za-z\s]{1,25}?)(?:\s|$)",
+        r"\b([A-Za-z\u0600-\u0D7F][A-Za-z\u0600-\u0D7F\s]{1,25}?)\s+(?:ko|ka|ki|ke|ne|se|paid|gave|took|owes|కి|కు|గారికి|నే|కో|का|की|के|ने|से)\b",
+        r"(?:to|from|for)\s+([A-Za-z\u0600-\u0D7F][A-Za-z\u0600-\u0D7F\s]{1,25}?)(?:\s|$)",
     ]
     for pat in patterns:
         m = re.search(pat, transcript, re.IGNORECASE)
@@ -959,6 +1018,7 @@ _EXPENSE_MARKERS = [
     "bill",
     "rent",
     "bijli",
+    "bejali",
     "electricity",
     "salary",
     "transport",
@@ -1077,6 +1137,19 @@ def _match_product(transcript: str, products: list[ProductOut]) -> tuple[Product
         "biscuit": "parle",
         "surf": "surf",
         "sabun": "surf",
+        "biyyam": "rice",
+        "biyyemu": "rice",
+        "బియ్యం": "rice",
+        "pappu": "dal",
+        "పప్పు": "dal",
+        "panchadara": "sugar",
+        "పంచదార": "sugar",
+        "godhumalu": "wheat",
+        "గోధుమలు": "wheat",
+        "noone": "oil",
+        "నూనె": "oil",
+        "paalu": "milk",
+        "పాలు": "milk",
     }
 
     best: ProductOut | None = None
@@ -1108,20 +1181,20 @@ def _match_product(transcript: str, products: list[ProductOut]) -> tuple[Product
 
 def _extract_unit(transcript: str) -> str:
     lowered = transcript.lower()
-    if any(w in lowered for w in ["kilo", "kg", "kilogram", "किलो", "కిలో"]):
+    if any(w in lowered for w in ["kilo", "kg", "kilogram", "किलो", "కిలో", "కేజీ", "కేజి"]):
         return "kg"
-    if any(w in lowered for w in ["litre", "liter", "ltr", "लीटर"]):
+    if any(w in lowered for w in ["litre", "liter", "ltr", "लीटर", "లీటర్ల", "లీటర్"]):
         return "L"
-    if any(w in lowered for w in ["pack", "packet", "packets"]):
+    if any(w in lowered for w in ["pack", "packet", "packets", "पैकेट", "पैक", "ప్యాకెట్", "ప్యాకెట్లు"]):
         return "pack"
-    if any(w in lowered for w in ["piece", "pieces", "pcs", "bottle", "bottles"]):
+    if any(w in lowered for w in ["piece", "pieces", "pcs", "bottle", "bottles", "బాటిల్"]):
         return "pcs"
     return "kg"
 
 
 def _detect_expense_category(transcript: str) -> str:
     lowered = transcript.lower()
-    if any(w in lowered for w in ["bijli", "electricity", "light", "power", "water"]):
+    if any(w in lowered for w in ["bijli", "bejali", "electricity", "light", "power", "water", "bill"]):
         return "Electricity & Utilities"
     if any(w in lowered for w in ["rent", "kiraya"]):
         return "Rent"
@@ -1782,6 +1855,7 @@ def parse_voice_command(
 ) -> VoiceParseResponse:
     """Parse spoken or typed command into either a previewed action or live DB query."""
     cleaned = " ".join(transcript.split()).strip()
+    cleaned = re.sub(r"(?i)\b(rupays|rupees|rupaye|rupis)(payment|udhaar|jama|kharch)\b", r"\1 \2", cleaned)
     style = _detect_style(cleaned, language)
     customers = ledger.list_customers(user_id=user_id, db_path=db_path)
 
@@ -2120,7 +2194,7 @@ def parse_voice_command(
         )
 
     # Expense Entry ("Bijli ka 500 rupaye kharch likho" / "Aaj 300 rupaye ka transport expense hua.")
-    if has_expense_cue and not has_credit_cue and not has_sale_cue:
+    if has_expense_cue and not has_explicit_credit and not has_sale_cue:
         if amount_error or amount is None:
             msg = amount_error or "Please mention the expense amount in rupees."
             return VoiceParseResponse(
