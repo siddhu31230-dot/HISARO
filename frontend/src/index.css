@@ -1,0 +1,88 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --hisaro-primary: #0d5c3e;
+    --hisaro-primary-dark: #09422c;
+    --hisaro-secondary: #e8f7f0;
+    --hisaro-accent: #16a34a;
+  }
+
+  body {
+    font-family:
+      'Inter',
+      'Noto Sans Devanagari',
+      'Noto Sans Bengali',
+      'Noto Sans Tamil',
+      'Noto Sans Telugu',
+      'Noto Sans Gujarati',
+      'Noto Sans Kannada',
+      'Noto Sans Malayalam',
+      'Noto Sans Gurmukhi',
+      'Noto Sans Oriya',
+      'Noto Sans Meetei Mayek',
+      'Noto Sans Ol Chiki',
+      'Noto Sans Arabic',
+      'Noto Nastaliq Urdu',
+      system-ui,
+      -apple-system,
+      BlinkMacSystemFont,
+      'Segoe UI',
+      Roboto,
+      sans-serif;
+    background-color: #f6faf7;
+    color: #0f172a;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  html.dark body {
+    background-color: #09130f;
+    color: #ecfdf5;
+  }
+
+  html[dir='rtl'] body {
+    line-height: 1.75;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family:
+      'Plus Jakarta Sans',
+      'Inter',
+      'Noto Sans Devanagari',
+      'Noto Sans Bengali',
+      'Noto Sans Tamil',
+      'Noto Sans Telugu',
+      'Noto Sans Gujarati',
+      'Noto Sans Kannada',
+      'Noto Sans Malayalam',
+      'Noto Sans Gurmukhi',
+      'Noto Sans Oriya',
+      'Noto Sans Arabic',
+      system-ui,
+      sans-serif;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes micPulse {
+  0% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.45);
+  }
+  70% {
+    transform: scale(1.04);
+    box-shadow: 0 0 0 22px rgba(22, 163, 74, 0);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(22, 163, 74, 0);
+  }
+}
+
+.animate-mic-pulse {
+  animation: micPulse 1.6s infinite;
+}
